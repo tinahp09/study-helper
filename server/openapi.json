@@ -1,0 +1,152 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "AI Study Helper API",
+    "description": "API for generating study materials - summaries, explanations, flashcards, and quizzes",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Local" }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "example": { "status": "ok", "timestamp": "2026-05-02T12:00:00Z" } } }
+          }
+        }
+      }
+    },
+    "/api/generate/summary": {
+      "post": {
+        "summary": "Generate summary",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string", "example": "Mitochondria is the powerhouse of the cell." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary generated",
+            "content": {
+              "application/json": {
+                "example": {
+                  "shortSummary": "Mitochondria is the powerhouse of the cell...",
+                  "keyPoints": ["Point 1", "Point 2"],
+                  "mustRemember": ["Remember this"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/generate/explain": {
+      "post": {
+        "summary": "Generate explanation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string" },
+                  "level": { "type": "string", "enum": ["eli12", "normal", "advanced"], "default": "normal" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Explanation generated",
+            "content": {
+              "application/json": {
+                "example": { "explanation": "Mitochondria are..." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/generate/flashcards": {
+      "post": {
+        "summary": "Generate flashcards",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string" },
+                  "count": { "type": "integer", "default": 10 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Flashcards generated",
+            "content": {
+              "application/json": {
+                "example": {
+                  "flashcards": [
+                    { "id": "fc1", "front": "Question?", "back": "Answer" }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/generate/quiz": {
+      "post": {
+        "summary": "Generate quiz",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string" },
+                  "mcqCount": { "type": "integer", "default": 5 },
+                  "tfCount": { "type": "integer", "default": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quiz generated",
+            "content": {
+              "application/json": {
+                "example": {
+                  "quiz": [
+                    { "id": "q1", "type": "mcq", "question": "?", "options": ["A","B","C","D"], "correctAnswer": "A", "explanation": "..." }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+openapi: 3.0.0
+info:
+  title: AI Study Helper API
+  description: API for generating study materials from text input - summaries, explanations, flashcards, and quizzes.
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      description: Check if the API server is running
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              example:
+                status: ok
+                timestamp: "2026-05-02T12:00:00.000Z"
+
+  /api/generate/summary:
+    post:
+      summary: Generate summary
+      description: Generate a short summary, key points, and must-remember items from text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  description: The input text to summarize
+                  example: "Mitochondria is the powerhouse of the cell. It produces ATP through cellular respiration."
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shortSummary:
+                    type: string
+                  keyPoints:
+                    type: array
+                    items:
+                      type: string
+                  mustRemember:
+                    type: array
+                    items:
+                      type: string
+              example:
+                shortSummary: "Mitochondria is the powerhouse of the cell..."
+                keyPoints:
+                  - "Mitochondria are membrane-bound organelles"
+                  - "They generate ATP through oxidative phosphorylation"
+                mustRemember:
+                  - "Location: Cytoplasm of eukaryotic cells"
+        '400':
+          description: Text too short
+        '500':
+          description: Server error
+
+  /api/generate/explain:
+    post:
+      summary: Generate explanation
+      description: Generate an explanation at different difficulty levels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  description: The text to explain
+                level:
+                  type: string
+                  enum: [eli12, normal, advanced]
+                  default: normal
+                  description: Explanation level (eli12=simple, normal=standard, advanced=technical)
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  explanation:
+                    type: string
+              example:
+                explanation: "Mitochondria are cellular organelles..."
+        '400':
+          description: Text required
+        '500':
+          description: Server error
+
+  /api/generate/flashcards:
+    post:
+      summary: Generate flashcards
+      description: Generate Q&A flashcards from text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  description: The text to generate flashcards from
+                count:
+                  type: integer
+                  default: 10
+                  description: Number of flashcards to generate
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  flashcards:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        front:
+                          type: string
+                        back:
+                          type: string
+              example:
+                flashcards:
+                  - id: fc1
+                    front: What is mitochondria?
+                    back: The powerhouse of the cell
+        '400':
+          description: Text required
+        '500':
+          description: Server error
+
+  /api/generate/quiz:
+    post:
+      summary: Generate quiz
+      description: Generate multiple choice and true/false questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  description: The text to generate quiz from
+                mcqCount:
+                  type: integer
+                  default: 5
+                  description: Number of MCQ questions
+                tfCount:
+                  type: integer
+                  default: 3
+                  description: Number of True/False questions
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quiz:
+                    type: array
+                    items:
+                      type: object
+              example:
+                quiz:
+                  - id: q1
+                    type: mcq
+                    question: What is the main function?
+                    options: [A, B, C, D]
+                    correctAnswer: A
+                    explanation: Explanation here
+        '400':
+          description: Text required
+        '500':
+          description: Server error
